@@ -17,6 +17,7 @@ start:
     call check_msr
     call check_pae
     call check_long
+    call enable_a20 ;; assuming this works we have not yet tested it
 
 halt:
     cli
@@ -94,3 +95,10 @@ check_long:
 
     no_long:
         jmp halt
+
+enable_a20:
+    in al, 0x92
+    or al, 00000010b ; a20 flag enable
+    and al, 11111110b ; fast reset enable
+    out 0x92, al
+    ret
