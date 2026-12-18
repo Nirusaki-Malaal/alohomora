@@ -178,3 +178,14 @@ protected_mode:
         add eax, 0x200000
         add edi, 8
         loop .populate_pd ; dec ecx by 1
+
+    ; enable CR4.pae phyiscal address extension
+    mov eax, cr4
+    or eax, 0x10
+    mov cr4, eax
+
+    ; load cr3 with pml address
+    mov eax, pml4
+    mov cr3, eax
+
+    ; bye bye
