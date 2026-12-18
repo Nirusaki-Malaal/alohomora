@@ -12,8 +12,11 @@ start:
 
     mov si, stage_msg
     call print
+    ; checking cpu compatability
     call check_cpuid
-
+    call check_msr
+    call check_pae
+    call check_long
 
 halt:
     cli
@@ -44,7 +47,7 @@ check_cpuid:
     push eax ; pushing modified eflags at 32-bit
     popfd ; loading modified eflags into register
     pushfd
-    pop eax ; copying the first 4 bytes of stack into ram
+    pop eax ; copying the top 4 bytes of stack into eax
     xor eax, ecx ; xor if 1 means it changed 0 means no changed
     test eax, 0x200000
     jz .no_cpuid ; jump if zero
@@ -55,5 +58,39 @@ check_cpuid:
     .no_cpuid:
         jmp halt
 
-check_mae_psr:
+check_pae:
     mov eax,1
+    cpuid
+    test edx, 0x40
+    jz no_pae
+    ret
+
+    no_pae:
+        jmp halt
+
+check_msr:
+    mov eax,1
+    cpuid
+    test edx,0x20
+    jz no_msr
+    ret
+
+    no_msr:
+        jmp halt
+
+check_long:
+    mov eax , 0x80000000 ; asks for the highest possible function number supported by the cpuid
+    cpuid
+    cmp eax,0x80000001 ; check if it has extended cpu id functions no functions == no long_mode
+
+    jb no_long
+
+    mov eax, 0x80000001 ; having ex-cpuid doesn't gurantee you long mode so we check further
+    cpuid ; 29th bit will tell u if it support long mode or not
+    test edx, 0x20000000
+
+    jz no_long
+    ret
+
+    no_long:
+        jmp halt
