@@ -167,3 +167,14 @@ protected_mode:
     mov eax, pd
     or eax, 0x03
     mov [pdpt], eax
+
+    ; adding dummy entries to page directory
+    mov edi , pd
+    mov ecx, 512
+    mov eax, 0x83
+
+    .populate_pd:
+        mov [edi], eax
+        add eax, 0x200000
+        add edi, 8
+        loop .populate_pd ; dec ecx by 1
