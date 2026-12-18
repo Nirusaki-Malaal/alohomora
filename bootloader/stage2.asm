@@ -137,9 +137,33 @@ gdt_descriptor:
 
 bits 32
 
+align 4096, db 0
+pml4:
+    times 4096 db 0 ; allocate the memory
+
+align 4096, db 0
+pdpt:
+    times 4096 db 0
+
+align 4096, db 0
+pd:
+    times 4096 db 0
+
 protected_mode:
     mov ax, 0x10
     mov ds,ax
     mov es,ax
     mov ss,ax
     mov esp, 0x200000
+
+    ; linking tables
+
+    ; pml4[0] -> pdpt
+    mov eax, pdpt
+    or eax, 0x03 ; enable read/write permission flags
+    mov [pml4], eax
+
+    ; pdpt[0] -> pd
+    mov eax, pd
+    or eax, 0x03
+    mov [pdpt], eax
