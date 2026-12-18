@@ -18,6 +18,14 @@ start:
     call check_pae
     call check_long
     call enable_a20 ;; assuming this works we have not yet tested it
+    lgdt [gdt_descriptor] ; loading descriptor into lgdt register (special purpose register)
+    cli
+
+    mov eax, cr0
+    or eax, 0x01
+    mov cr0, eax              ; enable protected mode
+
+    jmp dword 0x08:protected_mode
 
 halt:
     cli
@@ -102,3 +110,36 @@ enable_a20:
     and al, 11111110b ; fast reset enable
     out 0x92, al
     ret
+
+gdt_start:
+    gdt_null:
+        dq 0x00
+    gdt_code32:
+        dq 0x00CF9A000000FFFF
+
+    gdt_data32:
+        dq 0x00CF92000000FFFF
+
+    gdt_code64:
+        dq 0x00AF9A000000FFFF
+
+    gdt_data64:
+        dq 0x00CF92000000FFFF
+gdt_end:
+
+gdt_descriptor:
+    dw gdt_end - gdt_start - 1
+    dd gdt_start
+
+
+
+; ------------------
+
+bits 32
+
+protected_mode:
+    mov ax, 0x10
+    mov ds,ax
+    mov es,ax
+    mov ss,ax
+    mov esp, 0x200000
