@@ -157,6 +157,12 @@ protected_mode:
     mov ss,ax
     mov esp, 0x200000
 
+    ; clear the VGA text buffer so BIOS/boot messages don't pollute the output
+    mov edi, 0xB8000
+    mov ecx, 80 * 25
+    mov ax, 0x0F20 ; space character (0x20) with white-on-black attribute (0x0F)
+    rep stosw
+
     mov esi, pm_msg
     call print32
     ; linking tables
