@@ -246,7 +246,18 @@ long_mode:
 
     lea rsi, [rel lm_msg]
     call print64
-    jmp long_halt
+    cld
+    ; copying kernel into main memory of 64-bit
+    mov rsi, 0xC200 ; kernel source address
+    mov rdi, 0x400000
+    mov ecx, 223 ; kernel_size
+    rep movsb
+
+    ;; invoking the kernel
+
+    jmp 0x400000
+
+
 
 print64:
     mov rdi, 0xB8000 + 2*80*2 ; two text rows below the 32-bit message

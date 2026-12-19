@@ -1,3 +1,5 @@
+void kernel_main(void);
+
 unsigned char clr_vga(volatile unsigned short* vga) {
     for(unsigned short i = 0 ; i < 80 * 25; i++) {
         vga[i] = 0x0F00; // 0x0F means white on black 0x00 1st byte means empty character
