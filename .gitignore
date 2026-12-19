@@ -1,2 +1,6 @@
 # Compiled bootloader binary
 bootloader/bootloader
+
+# Build outputs
+build/
+images/
