@@ -243,7 +243,7 @@ long_mode:
     jmp long_halt
 
 print64:
-    mov rdi, 0xB8000
+    mov rdi, 0xB8000 + 2*80*2 ; two text rows below the 32-bit message
     print64_char:
         lodsb
         test al,al
