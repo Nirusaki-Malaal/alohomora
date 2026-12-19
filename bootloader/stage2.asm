@@ -182,7 +182,7 @@ protected_mode:
 
     ; enable CR4.pae phyiscal address extension
     mov eax, cr4
-    or eax, 0x10
+    or eax, 0x20
     mov cr4, eax
 
     ; load cr3 with pml address
