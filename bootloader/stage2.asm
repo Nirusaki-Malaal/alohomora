@@ -3,6 +3,7 @@ org 0x8000
 
 start:
     cli
+    cld
     xor ax, ax
     mov ds, ax
     mov es, ax
@@ -11,16 +12,16 @@ start:
     sti
 
     mov si, stage_msg
-    call print
+    call print16
     ; checking cpu compatability
     call check_cpuid
     call check_msr
     call check_pae
     call check_long
     call enable_a20 ;; assuming this works we have not yet tested it
-    lgdt [gdt_descriptor] ; loading descriptor into lgdt register (special purpose register)
     cli
 
+    lgdt [gdt_descriptor] ; loading descriptor into lgdt register (special purpose register)
     mov eax, cr0
     or eax, 0x01
     mov cr0, eax              ; enable protected mode
@@ -35,16 +36,16 @@ halt:
 
 stage_msg db "Stage 2 Running..." , 0
 
-print:
-    .print_char:
+print16:
+    .print16_char:
         mov al, [si]
         inc si ; si++
         cmp al, 0
-            jz .finish
+            jz .finish16
         mov ah, 0x0E
         int 0x10
-        jmp .print_char
-    .finish:
+        jmp .print16_char
+    .finish16:
         ret
 
 check_cpuid:
@@ -106,8 +107,8 @@ check_long:
 
 enable_a20:
     in al, 0x92
-    or al, 00000010b ; a20 flag enable
-    and al, 11111110b ; fast reset enable
+    or al, 0x02 ; a20 flag enable
+    and al, 0xFE ; fast reset enable
     out 0x92, al
     ret
 
