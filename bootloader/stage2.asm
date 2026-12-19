@@ -157,6 +157,8 @@ protected_mode:
     mov ss,ax
     mov esp, 0x200000
 
+    mov esi, pm_msg
+    call print32
     ; linking tables
 
     ; pml4[0] -> pdpt
@@ -189,4 +191,74 @@ protected_mode:
     mov eax, pml4
     mov cr3, eax
 
-    ; bye bye
+    ; bye bye 32-bit is dead enter 64-bit long mode enable
+    mov ecx, 0xC0000080 ; address of model-specific register IA32_EFER
+    rdmsr ; read msr (model speific register) returns data in edx:eax (64-bit split into two 32-bit registers)
+    or eax, 0x100 ; flip bit 8 enables
+    wrmsr
+
+    ; enable 64-bit paging
+    mov eax, cr0
+    or eax, 0x80000000 ; enable bit 31
+    mov cr0, eax
+
+    ; jumping to long mode
+    jmp 0x18:long_mode
+
+pm_msg db "32-Bit Mode Enabled", 0
+
+print32:
+    mov edi, 0xB8000 ; vga memory starting
+    print32_char:
+        lodsb; loads one character from esi into al
+        test al,al
+        jz .finish32
+
+        mov ah , 0x0F ; color property of the text
+        mov [edi], ax
+        ; each character occupies two bytes understand one for character and one for color
+        add edi, 2 ; jump two bytes
+        jmp print32_char
+
+    .finish32:
+        ret
+
+
+
+bits 64
+
+long_mode:
+    ; bootloader has came to 64-bit mode
+    mov ax, 0x20
+
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+    mov rsp, 0x300000
+
+    lea rsi, [rel lm_msg]
+    call print64
+    jmp long_halt
+
+print64:
+    mov rdi, 0xB8000
+    print64_char:
+        lodsb
+        test al,al
+        jz .finish64
+
+        mov ah, 0x0F
+        mov [rdi], ax
+        add rdi,2
+        jmp print64_char
+    .finish64:
+        ret
+
+lm_msg db "Enabled 64-Bit Mode", 0
+
+long_halt:
+    cli
+    hlt
+    jmp long_halt
