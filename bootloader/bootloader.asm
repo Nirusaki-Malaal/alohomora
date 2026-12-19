@@ -59,7 +59,7 @@ align 4
 dap:
     db 0x10       ; Packet size: 16 bytes
     db 0          ; Reserved
-    dw 4          ; Read 4 sectors
+    dw 33          ; Read 4 sectors
     dw 0x8000     ; Destination offset
     dw 0x0000     ; Destination segment
     dq 1          ; Starting LBA
