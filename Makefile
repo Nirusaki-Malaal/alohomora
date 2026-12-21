@@ -1,5 +1,8 @@
 .PHONY: build_kernel build_image boot clean
 
+build_uefi:
+	gcc -c "./bootloader/uefi/bootloader.c" -o "./build/bootloader.o" # gives u an unlinked object
+
 build_kernel:
 	gcc -c ./kernel/kernel.c -o ./build/kernel.o -ffreestanding -m64 -mno-red-zone -fno-stack-protector -fno-pic -fno-pie -ffunction-sections
 	ld -m elf_x86_64 --oformat binary -T ./kernel/linker.ld -o ./build/kernel.bin ./build/kernel.o
